@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>موقع رسائل - JEJE</title>
-    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Marhey:wght@400;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Marhey:wght@400;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
     <style>
         /* ================= الثيمات الثلاثة ================= */
         :root,
@@ -279,6 +279,29 @@
             background-color: var(--card-bg);
         }
 
+        /* ================= زر الحفظ أعلى اليمين على الشاشة الرئيسية ================= */
+        .top-saved-btn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 999;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid var(--border-col);
+            background-color: var(--card-bg);
+            backdrop-filter: blur(6px);
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .top-saved-btn:hover {
+            border-color: var(--text-accent);
+        }
+
         /* ================= الصفحات والحاوية ================= */
         .page {
             display: none;
@@ -286,6 +309,10 @@
             z-index: 10;
             width: 100%;
             max-width: 465px;
+        }
+
+        .page.wide-page {
+            max-width: 820px;
         }
 
         .page.active {
@@ -335,11 +362,13 @@
             font-size: 14px;
         }
 
+        /* خط أميري مائل لكتابة الرسالة */
         #messageInput {
-            font-family: 'Marhey', 'Aref Ruqaa', sans-serif;
-            font-size: 20px;
-            line-height: 1.75;
-            height: 110px;
+            font-family: 'Amiri', serif;
+            font-style: italic;
+            font-size: 22px;
+            line-height: 1.85;
+            height: 115px;
             resize: vertical;
             transform: skewX(-4deg);
         }
@@ -407,12 +436,19 @@
             color: #a7f3d0;
         }
 
-        /* ================= بطاقة الرسالة والأزرار ================= */
+        /* ================= بطاقة الرسالة والأزرار (عرض جانب بعض) ================= */
         .msg-list {
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px;
             margin-top: 14px;
+            align-items: start;
+        }
+
+        @media (max-width: 640px) {
+            .msg-list {
+                grid-template-columns: 1fr;
+            }
         }
 
         .msg-card {
@@ -432,10 +468,12 @@
             color: var(--text-accent);
         }
 
+        /* خط أميري مائل لنص الرسالة */
         .msg-text {
-            font-family: 'Marhey', 'Aref Ruqaa', sans-serif;
-            font-size: 21px;
-            line-height: 1.8;
+            font-family: 'Amiri', serif;
+            font-style: italic;
+            font-size: 22px;
+            line-height: 1.85;
             word-break: break-word;
             transform: skewX(-4deg);
             transform-origin: right center;
@@ -564,6 +602,7 @@
         }
 
         .empty-msg {
+            grid-column: 1 / -1;
             text-align: center;
             color: var(--text-sub);
             padding: 18px 0;
@@ -614,6 +653,13 @@
         </div>
     </div>
 
+    <!-- ================= زر علامة الحفظ أعلى اليمين ================= -->
+    <button type="button" class="top-saved-btn" id="openSavedBtn" title="الرسائل المحفوظة">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+    </button>
+
     <!-- ================= الصفحة الرئيسية ================= -->
     <div id="homeView" class="page active">
         <div class="panel">
@@ -649,7 +695,7 @@
     </div>
 
     <!-- ================= صفحة عرض الرسائل ================= -->
-    <div id="resultsView" class="page">
+    <div id="resultsView" class="page wide-page">
         <div class="panel">
             <h2 id="resultsHeading">الرسائل</h2>
             <div class="msg-list" id="resultsList"></div>
@@ -763,31 +809,14 @@
             `;
         }
 
-        document.getElementById('openResultsBtn').addEventListener('click', () => {
-            const qName = document.getElementById('searchNameInput').value.trim();
-            const qText = document.getElementById('searchTextInput').value.trim();
-
-            if (!qName && !qText) {
-                showNotice('اكتب الاسم أو كلمة من الرسالة للبحث.', true);
-                return;
-            }
-
-            const nName = cleanStr(qName);
-            const nText = cleanStr(qText);
-
-            const matches = storedMessages.filter((item) => {
-                const okName = !nName || cleanStr(item.sender) === nName;
-                const okText = !nText || cleanStr(item.content).includes(nText);
-                return okName && okText;
-            });
-
+        function renderCardsList(matches, headingText, emptyText) {
             const listEl = document.getElementById('resultsList');
             const headingEl = document.getElementById('resultsHeading');
-            headingEl.textContent = qName ? `لـ ${qName}` : `نتائج البحث: ${qText}`;
+            headingEl.textContent = headingText;
             listEl.innerHTML = '';
 
             if (matches.length === 0) {
-                listEl.innerHTML = '<div class="empty-msg">لا توجد رسائل مطابقة.</div>';
+                listEl.innerHTML = `<div class="empty-msg">${esc(emptyText)}</div>`;
             } else {
                 matches.forEach((item) => {
                     const isLong = item.content.length > 110 || item.content.split('\n').length > 3;
@@ -834,6 +863,36 @@
 
             document.getElementById('homeView').classList.remove('active');
             document.getElementById('resultsView').classList.add('active');
+        }
+
+        document.getElementById('openSavedBtn').addEventListener('click', () => {
+            const savedMatches = storedMessages.filter((item) => storedSaved.includes(item.id));
+            renderCardsList(savedMatches, 'الرسائل المحفوظة', 'لا توجد رسائل محفوظة حالياً.');
+        });
+
+        document.getElementById('openResultsBtn').addEventListener('click', () => {
+            const qName = document.getElementById('searchNameInput').value.trim();
+            const qText = document.getElementById('searchTextInput').value.trim();
+
+            if (!qName && !qText) {
+                showNotice('اكتب الاسم أو كلمة من الرسالة للبحث.', true);
+                return;
+            }
+
+            const nName = cleanStr(qName);
+            const nText = cleanStr(qText);
+
+            const matches = storedMessages.filter((item) => {
+                const okName = !nName || cleanStr(item.sender) === nName;
+                const okText = !nText || cleanStr(item.content).includes(nText);
+                return okName && okText;
+            });
+
+            renderCardsList(
+                matches,
+                qName ? `لـ ${qName}` : `نتائج البحث: ${qText}`,
+                'لا توجد رسائل مطابقة.'
+            );
         });
 
         document.getElementById('backBtn').addEventListener('click', () => {
