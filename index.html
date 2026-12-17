@@ -279,7 +279,7 @@
             background-color: var(--card-bg);
         }
 
-        /* ================= زر الحفظ أعلى اليمين ================= */
+        /* ================= زر الحفظ أعلى اليمين مع العداد ================= */
         .top-saved-btn {
             position: fixed;
             top: 16px;
@@ -300,6 +300,23 @@
 
         .top-saved-btn:hover {
             border-color: var(--text-accent);
+        }
+
+        .saved-count-badge {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background-color: var(--btn-bg);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 18px;
+            text-align: center;
+            border: 1px solid var(--bg-main);
         }
 
         /* ================= الصفحات والحاوية ================= */
@@ -484,6 +501,10 @@
             gap: 14px;
             margin-top: 14px;
             align-items: start;
+        }
+
+        .msg-list.single-col {
+            grid-template-columns: 1fr;
         }
 
         @media (max-width: 560px) {
@@ -710,6 +731,7 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
         </svg>
+        <span class="saved-count-badge" id="savedCountBadge">0</span>
     </button>
 
     <!-- ================= صفحة التعهد والميثاق ================= -->
@@ -783,6 +805,7 @@
             </div>
 
             <button type="button" class="main-btn sub-btn" id="openResultsBtn">بحث وعرض الرسائل</button>
+            <button type="button" class="main-btn sub-btn" id="openMyMsgsBtn">رسائلي</button>
         </div>
     </div>
 
@@ -798,7 +821,7 @@
     <script>
         let storedMessages = [];
         let storedSaved = [];
-        let activeViewMode = 'search'; // 'search' | 'saved'
+        let activeViewMode = 'search'; // 'search' | 'saved' | 'mine'
         const openReplyDrawers = new Set();
 
         try {
@@ -811,6 +834,14 @@
 
         const currentTheme = localStorage.getItem('msg_app_theme') || 'auto';
         document.body.setAttribute('data-theme', currentTheme);
+
+        function updateSavedBadge() {
+            const validSavedCount = storedSaved.filter((id) => storedMessages.some((m) => m.id === id)).length;
+            const badge = document.getElementById('savedCountBadge');
+            if (badge) badge.textContent = String(validSavedCount);
+        }
+
+        updateSavedBadge();
 
         function showPage(pageId) {
             ['pledgeView', 'homeView', 'resultsView'].forEach((id) => {
@@ -830,6 +861,7 @@
                 localStorage.setItem('msg_app_items', JSON.stringify(storedMessages));
                 localStorage.setItem('msg_app_saved', JSON.stringify(storedSaved));
             } catch (err) {}
+            updateSavedBadge();
         }
 
         function showNotice(text, isError) {
@@ -947,10 +979,11 @@
             return `<span>رد</span><span>${arrow}</span>`;
         }
 
-        function renderCardsList(matches, headingText, emptyText) {
+        function renderCardsList(matches, headingText, emptyText, singleColumn) {
             const listEl = document.getElementById('resultsList');
             const headingEl = document.getElementById('resultsHeading');
             headingEl.textContent = headingText;
+            listEl.classList.toggle('single-col', Boolean(singleColumn));
             listEl.innerHTML = '';
 
             if (matches.length === 0) {
@@ -1013,7 +1046,12 @@
             }
             activeViewMode = 'saved';
             const savedMatches = storedMessages.filter((item) => storedSaved.includes(item.id));
-            renderCardsList(savedMatches, 'الرسائل المحفوظة', 'لا توجد رسائل محفوظة حالياً.');
+            renderCardsList(savedMatches, 'الرسائل المحفوظة', 'لا توجد رسائل محفوظة حالياً.', false);
+        });
+
+        document.getElementById('openMyMsgsBtn').addEventListener('click', () => {
+            activeViewMode = 'mine';
+            renderCardsList(storedMessages, 'رسائلي', 'لا توجد رسائل مرسلة حالياً.', true);
         });
 
         document.getElementById('openResultsBtn').addEventListener('click', () => {
@@ -1038,7 +1076,8 @@
             renderCardsList(
                 matches,
                 qName ? `لـ ${qName}` : `نتائج البحث: ${qText}`,
-                'لا توجد رسائل مطابقة.'
+                'لا توجد رسائل مطابقة.',
+                false
             );
         });
 
@@ -1082,7 +1121,7 @@
                     persistData();
                     if (activeViewMode === 'saved') {
                         const savedMatches = storedMessages.filter((item) => storedSaved.includes(item.id));
-                        renderCardsList(savedMatches, 'الرسائل المحفوظة', 'لا توجد رسائل محفوظة حالياً.');
+                        renderCardsList(savedMatches, 'الرسائل المحفوظة', 'لا توجد رسائل محفوظة حالياً.', false);
                     }
                 } else {
                     storedSaved.push(id);
