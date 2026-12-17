@@ -3,45 +3,123 @@
 <head>
     <meta charset="UTF-8">
     <title>موقع رسائل</title>
+    <!-- استيراد خط عربي مميز ومائل -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital@1&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-primary: #12090e;
-            --bg-secondary: #1F1118;
+            --bg-secondary: rgba(31, 17, 24, 0.75);
             --text-primary: #FDF2F8;
             --text-secondary: #BE185D;
             --accent-primary: #831843;
             --accent-secondary: #581C87;
             --border-color: #50102b;
-            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         body {
             background-color: var(--bg-primary);
             color: var(--text-primary);
-            font-family: var(--font-family);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             padding: 20px;
             margin: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* الخلفية المتحركة (أشكال وأمواج) */
+        .background-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .shape-wave {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(190, 24, 93, 0.1));
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            animation: waveMotion 15s infinite alternate ease-in-out;
+            top: -10%;
+            right: -10%;
+            filter: blur(40px);
+        }
+
+        .shape-wave-2 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.08), rgba(88, 28, 135, 0.12));
+            border-radius: 60% 40% 30% 70% / 50% 40% 60% 50%;
+            animation: waveMotion 20s infinite alternate-reverse ease-in-out;
+            bottom: -10%;
+            left: -10%;
+            filter: blur(50px);
+        }
+
+        @keyframes waveMotion {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            50% { transform: translate(-50px, 50px) scale(1.1) rotate(10deg); }
+            100% { transform: translate(30px, -30px) scale(0.9) rotate(-10deg); }
+        }
+
+        .floating-triangle {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 30px solid transparent;
+            border-right: 30px solid transparent;
+            border-bottom: 60px solid rgba(190, 24, 93, 0.15);
+            animation: floatTriangle 10s infinite ease-in-out;
+            bottom: 20%;
+            left: 15%;
+        }
+
+        .floating-triangle-2 {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-bottom: 40px solid rgba(168, 85, 247, 0.12);
+            animation: floatTriangle 14s infinite ease-in-out reverse;
+            top: 15%;
+            right: 25%;
+        }
+
+        @keyframes floatTriangle {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-50px) rotate(15deg); }
         }
 
         .container {
             background-color: var(--bg-secondary);
+            backdrop-filter: blur(10px);
             padding: 30px;
-            border-radius: 15px;
+            border-radius: 20px;
             border: 1px solid var(--border-color);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
             width: 100%;
             max-width: 500px;
             margin-bottom: 30px;
+            z-index: 1;
         }
 
         h2 {
             text-align: center;
             color: var(--text-secondary);
             margin-top: 0;
-            font-size: 22px;
+            font-size: 24px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
         }
 
         .form-group {
@@ -60,16 +138,18 @@
             width: 100%;
             padding: 12px;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 12px;
             box-sizing: border-box;
-            font-family: var(--font-family);
+            font-family: inherit;
             font-size: 14px;
             background-color: #2b1722;
             color: white;
+            transition: border-color 0.3s;
         }
 
-        input[type="text"]::placeholder, textarea::placeholder {
-            color: #9c7a8b;
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--text-secondary);
         }
 
         textarea {
@@ -83,16 +163,20 @@
             background-color: var(--accent-primary);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
-            transition: background 0.3s;
+            transition: background 0.3s, transform 0.2s;
             margin-top: 10px;
         }
 
         button.send-btn:hover {
             background-color: var(--accent-secondary);
+        }
+
+        button.send-btn:active {
+            transform: scale(0.98);
         }
 
         .message-list {
@@ -101,30 +185,29 @@
             display: flex;
             flex-direction: column;
             gap: 15px;
+            z-index: 1;
         }
 
         .message-card {
-            background-color: #25131C;
-            padding: 16px;
+            background-color: rgba(37, 19, 28, 0.8);
+            backdrop-filter: blur(8px);
+            padding: 20px;
             border-radius: 15px;
             border: 1px solid var(--border-color);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
             display: flex;
             flex-direction: column;
-            gap: 8px;
-        }
-
-        .message-receiver {
-            font-weight: bold;
-            color: #F8FAFC;
-            font-size: 15px;
+            gap: 12px;
         }
 
         .message-content {
             color: #FDF2F8;
-            font-size: 15px;
-            line-height: 1.5;
+            font-family: 'Amiri', serif;
+            font-style: italic;
+            font-size: 19px;
+            line-height: 1.6;
             word-break: break-word;
+            text-align: right;
         }
 
         .message-footer {
@@ -132,9 +215,9 @@
             justify-content: space-between;
             align-items: center;
             font-size: 12px;
-            color: #9c7a8b;
+            color: #d1a3b8;
             border-top: 1px solid rgba(255,255,255,0.05);
-            padding-top: 8px;
+            padding-top: 10px;
             margin-top: 4px;
         }
 
@@ -142,7 +225,7 @@
             background: transparent;
             border: 1px solid var(--border-color);
             color: var(--text-secondary);
-            padding: 4px 12px;
+            padding: 5px 12px;
             border-radius: 20px;
             font-size: 12px;
             cursor: pointer;
@@ -152,10 +235,19 @@
         button.reply-btn:hover {
             background: var(--accent-primary);
             color: white;
+            border-color: var(--accent-primary);
         }
     </style>
 </head>
 <body>
+
+    <!-- عناصر الخلفية المتحركة -->
+    <div class="background-shapes">
+        <div class="shape-wave"></div>
+        <div class="shape-wave-2"></div>
+        <div class="floating-triangle"></div>
+        <div class="floating-triangle-2"></div>
+    </div>
 
     <div class="container">
         <h2>أرسل رسالة سرية</h2>
@@ -168,11 +260,6 @@
         <div class="form-group">
             <label>البحث بالنص:</label>
             <input type="text" id="searchByText" placeholder="ابحث بالنص...">
-        </div>
-
-        <div class="form-group">
-            <label>إرسال إلى شخص معين:</label>
-            <input type="text" id="recipient" placeholder="اسم الشخص...">
         </div>
 
         <div class="form-group">
@@ -194,31 +281,38 @@
 
     <script>
         function sendMessage() {
-            const recipient = document.getElementById('recipient').value;
             const sender = document.getElementById('sender').value;
             const message = document.getElementById('message').value;
 
             if (message.trim() === "") return;
 
+            // تنسيق التاريخ: اليوم بالعربي وباقي التاريخ بالإنجليزية
+            const daysArabic = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
             const now = new Date();
-            const timeString = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            const dayName = daysArabic[now.getDay()];
+            const dateEnglish = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            // الوقت بتنسيق 12 ساعة مع AM/PM
+            const timeEnglish = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+
+            const fullDateString = `${dayName}, ${dateEnglish} - ${timeEnglish}`;
 
             const list = document.getElementById('messageList');
             const card = document.createElement('div');
             card.className = 'message-card';
             
             card.innerHTML = `
-                <div class="message-receiver">إلى: ${recipient}</div>
                 <div class="message-content">${message}</div>
                 <div class="message-footer">
-                    <span>أرسلت: ${timeString}</span>
+                    <span>من: ${sender}</span>
+                    <span>${fullDateString}</span>
                     <button class="reply-btn">رد ▾</button>
                 </div>
             `;
             
             list.prepend(card);
 
-            document.getElementById('recipient').value = '';
+            // مسح الحقول بعد الإرسال
             document.getElementById('sender').value = '';
             document.getElementById('message').value = '';
         }
