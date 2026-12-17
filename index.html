@@ -4,62 +4,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>موقع رسائل - JEJE</title>
-    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        /* ================= الثيمات الثلاثة ================= */
         :root,
         [data-theme="auto"] {
-            --bg-primary: #140810;
-            --bg-secondary: rgba(36, 14, 27, 0.24);
-            --card-bg: rgba(36, 14, 27, 0.38);
-            --input-bg: rgba(24, 9, 18, 0.48);
-            --text-primary: #FDF2F8;
-            --text-secondary: #F472B6;
-            --text-muted: #e5b8ce;
-            --accent-primary: #831843;
-            --accent-secondary: #BE185D;
-            --border-color: rgba(244, 114, 182, 0.38);
-            --orb-1: rgba(219, 39, 119, 0.52);
-            --orb-2: rgba(131, 24, 67, 0.58);
-            --orb-3: rgba(244, 114, 182, 0.34);
-            --jeje-color: rgba(253, 242, 248, 0.24);
-            --shape-color: rgba(244, 114, 182, 0.55);
+            --bg-main: #140810;
+            --panel-bg: #1e0d18;
+            --card-bg: #26111f;
+            --field-bg: #160912;
+            --text-main: #fdf2f8;
+            --text-accent: #f472b6;
+            --text-sub: #e5b8ce;
+            --btn-bg: #9d174d;
+            --btn-hover: #be185d;
+            --border-col: #5c1839;
         }
 
         [data-theme="dark"] {
-            --bg-primary: #09090b;
-            --bg-secondary: rgba(24, 24, 27, 0.34);
-            --card-bg: rgba(24, 24, 27, 0.48);
-            --input-bg: rgba(15, 15, 18, 0.55);
-            --text-primary: #f4f4f5;
-            --text-secondary: #e4e4e7;
-            --text-muted: #a1a1aa;
-            --accent-primary: #27272a;
-            --accent-secondary: #3f3f46;
-            --border-color: rgba(212, 212, 216, 0.25);
-            --orb-1: rgba(82, 82, 91, 0.42);
-            --orb-2: rgba(39, 39, 42, 0.55);
-            --orb-3: rgba(161, 161, 170, 0.2);
-            --jeje-color: rgba(244, 244, 245, 0.14);
-            --shape-color: rgba(212, 212, 216, 0.32);
+            --bg-main: #09090b;
+            --panel-bg: #141417;
+            --card-bg: #1c1c21;
+            --field-bg: #0f0f12;
+            --text-main: #f4f4f5;
+            --text-accent: #e4e4e7;
+            --text-sub: #a1a1aa;
+            --btn-bg: #27272a;
+            --btn-hover: #3f3f46;
+            --border-col: #2e2e36;
         }
 
         [data-theme="light"] {
-            --bg-primary: #fff1f5;
-            --bg-secondary: rgba(255, 255, 255, 0.44);
-            --card-bg: rgba(255, 255, 255, 0.62);
-            --input-bg: rgba(255, 255, 255, 0.72);
-            --text-primary: #4a0e29;
-            --text-secondary: #be185d;
-            --text-muted: #831843;
-            --accent-primary: #be185d;
-            --accent-secondary: #db2777;
-            --border-color: rgba(190, 24, 93, 0.28);
-            --orb-1: rgba(244, 114, 182, 0.42);
-            --orb-2: rgba(251, 207, 232, 0.65);
-            --orb-3: rgba(236, 72, 153, 0.28);
-            --jeje-color: rgba(190, 24, 93, 0.16);
-            --shape-color: rgba(190, 24, 93, 0.38);
+            --bg-main: #fff1f5;
+            --panel-bg: #ffffff;
+            --card-bg: #fdf2f8;
+            --field-bg: #fff8fa;
+            --text-main: #4a0e29;
+            --text-accent: #be185d;
+            --text-sub: #831843;
+            --btn-bg: #be185d;
+            --btn-hover: #db2777;
+            --border-col: #f9a8d4;
         }
 
         * {
@@ -67,618 +51,623 @@
         }
 
         body {
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            font-family: 'Cairo', 'Segoe UI', sans-serif;
-            padding: 20px;
             margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Cairo', sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-            transition: background-color 0.35s ease, color 0.35s ease;
         }
 
-        /* ================= زر قائمة الألوان (فوق يسار) ================= */
-        .theme-wrapper {
+        .theme-box {
             position: fixed;
-            top: 18px;
-            left: 18px;
-            z-index: 999;
+            top: 16px;
+            left: 16px;
+            z-index: 50;
         }
 
         .theme-btn {
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
-            border: 1px solid var(--border-color);
-            background: var(--card-bg);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            color: var(--text-primary);
+            border: 1px solid var(--border-col);
+            background-color: var(--panel-bg);
+            color: var(--text-main);
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-            transition: transform 0.2s, border-color 0.2s;
-        }
-
-        .theme-btn:hover {
-            transform: scale(1.06);
         }
 
         .theme-menu {
             display: none;
             position: absolute;
-            top: 52px;
+            top: 48px;
             left: 0;
-            min-width: 145px;
-            background: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
+            width: 140px;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-col);
+            border-radius: 12px;
             padding: 6px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-            z-index: 1000;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
         }
 
         .theme-menu.open {
             display: flex;
             flex-direction: column;
             gap: 4px;
-            animation: fadeIn 0.2s ease;
         }
 
-        .theme-option {
+        .theme-item {
             background: transparent;
             border: none;
-            color: var(--text-primary);
+            color: var(--text-main);
             font-family: inherit;
             font-size: 13px;
             font-weight: 600;
-            padding: 9px 12px;
-            border-radius: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            transition: background 0.2s;
+            text-align: right;
         }
 
-        .theme-option:hover {
-            background: var(--card-bg);
+        .theme-item:hover {
+            background-color: var(--card-bg);
         }
 
-        .theme-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-        }
-
-        /* ================= الخلفية المتحركة (لا تعيق النقر نهائياً) ================= */
-        .background-shapes {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            overflow: hidden;
-            pointer-events: none;
-        }
-
-        .glow-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(42px);
-            pointer-events: none;
-            animation: orbDrift 18s infinite alternate ease-in-out;
-        }
-        .orb-1 {
-            width: 480px;
-            height: 480px;
-            background: radial-gradient(circle, var(--orb-1), transparent 70%);
-            top: -10%;
-            right: -8%;
-        }
-        .orb-2 {
-            width: 440px;
-            height: 440px;
-            background: radial-gradient(circle, var(--orb-2), transparent 70%);
-            bottom: -10%;
-            left: -8%;
-            animation-duration: 22s;
-            animation-direction: alternate-reverse;
-        }
-        .orb-3 {
-            width: 340px;
-            height: 340px;
-            background: radial-gradient(circle, var(--orb-3), transparent 70%);
-            top: 38%;
-            left: 34%;
-            animation-duration: 14s;
-        }
-
-        @keyframes orbDrift {
-            0% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(-35px, 30px) scale(1.12); }
-            100% { transform: translate(25px, -25px) scale(0.92); }
-        }
-
-        .floating-heart {
-            position: absolute;
-            color: var(--shape-color);
-            pointer-events: none;
-            user-select: none;
-            animation: floatSoft 9s infinite ease-in-out;
-        }
-        .h-1 { top: 12%; left: 10%; font-size: 36px; }
-        .h-2 { top: 72%; right: 12%; font-size: 42px; animation-duration: 12s; }
-        .h-3 { bottom: 18%; left: 22%; font-size: 28px; animation-duration: 8s; }
-        .h-4 { top: 24%; right: 20%; font-size: 30px; animation-duration: 11s; }
-
-        .sparkle {
-            position: absolute;
-            color: var(--shape-color);
-            pointer-events: none;
-            user-select: none;
-            animation: twinkle 4s infinite ease-in-out;
-        }
-        .s-1 { top: 18%; left: 32%; font-size: 22px; animation-delay: 0s; }
-        .s-2 { top: 48%; right: 16%; font-size: 26px; animation-delay: 1.2s; }
-        .s-3 { bottom: 28%; left: 14%; font-size: 19px; animation-delay: 2.4s; }
-        .s-4 { top: 62%; left: 38%; font-size: 24px; animation-delay: 0.8s; }
-        .s-5 { top: 8%; right: 34%; font-size: 18px; animation-delay: 1.8s; }
-        .s-6 { bottom: 12%; right: 28%; font-size: 24px; animation-delay: 3s; }
-
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.35; transform: scale(0.85); }
-            50% { opacity: 1; transform: scale(1.25); }
-        }
-
-        .petal {
-            position: absolute;
-            width: 16px;
-            height: 24px;
-            background: linear-gradient(135deg, var(--shape-color), transparent);
-            border-radius: 50% 0 50% 50%;
-            pointer-events: none;
-            animation: petalDrift 14s infinite ease-in-out;
-        }
-        .p-1 { top: 14%; right: 10%; transform: rotate(25deg); }
-        .p-2 { top: 55%; left: 8%; transform: rotate(-30deg); animation-delay: 3s; }
-        .p-3 { bottom: 22%; right: 38%; transform: rotate(55deg); animation-delay: 6s; }
-        .p-4 { top: 38%; left: 26%; transform: rotate(-15deg); animation-delay: 2s; }
-
-        @keyframes petalDrift {
-            0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); }
-            50% { transform: translateY(-28px) translateX(18px) rotate(45deg); }
-        }
-
-        @keyframes floatSoft {
-            0%, 100% { transform: translateY(0) scale(1); }
-            50% { transform: translateY(-22px) scale(1.08); }
-        }
-
-        .jeje-text {
-            position: absolute;
-            direction: ltr;
-            unicode-bidi: isolate;
-            font-family: 'Playfair Display', serif;
-            font-style: italic;
-            font-weight: 600;
-            color: var(--jeje-color);
-            letter-spacing: 3px;
-            pointer-events: none;
-            user-select: none;
-            animation: jejeFloat 12s infinite alternate ease-in-out;
-        }
-        .jeje-1 { top: 6%; left: 16%; font-size: 46px; }
-        .jeje-2 { top: 28%; right: 7%; font-size: 40px; animation-delay: -2s; }
-        .jeje-3 { top: 52%; left: 8%; font-size: 54px; animation-delay: -4s; }
-        .jeje-4 { bottom: 26%; right: 12%; font-size: 44px; animation-delay: -6s; }
-        .jeje-5 { bottom: 7%; left: 30%; font-size: 36px; animation-delay: -1s; }
-        .jeje-6 { top: 76%; left: 6%; font-size: 42px; animation-delay: -3s; }
-
-        @keyframes jejeFloat {
-            0% { transform: translate(0, 0) rotate(-4deg); }
-            100% { transform: translate(18px, -18px) rotate(4deg); }
-        }
-
-        /* ================= الحاوية والصفحات (فوق الخلفية وقابلة للنقر) ================= */
         .page {
             display: none;
-            position: relative;
-            z-index: 10;
             width: 100%;
-            max-width: 470px;
-        }
-        .page.active {
-            display: block;
-            animation: fadeIn 0.35s ease;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            max-width: 460px;
         }
 
-        .container {
-            position: relative;
-            z-index: 10;
-            background-color: var(--bg-secondary);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            padding: 26px;
-            border-radius: 22px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.28);
-            width: 100%;
+        .page.active {
+            display: block;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-col);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
         }
 
         h2 {
+            margin: 0 0 18px 0;
             text-align: center;
-            color: var(--text-secondary);
-            margin-top: 0;
-            margin-bottom: 18px;
-            font-size: 24px;
-            text-shadow: 0 2px 12px rgba(244, 114, 182, 0.22);
+            color: var(--text-accent);
+            font-size: 22px;
         }
 
-        .form-group {
+        .field-group {
             margin-bottom: 14px;
         }
 
         label {
             display: block;
             margin-bottom: 6px;
-            color: var(--text-primary);
             font-size: 14px;
             font-weight: 600;
         }
 
         input[type="text"], textarea {
-            position: relative;
-            z-index: 11;
             width: 100%;
-            padding: 12px 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1px solid var(--border-col);
+            background-color: var(--field-bg);
+            color: var(--text-main);
             font-family: inherit;
             font-size: 14px;
-            background-color: var(--input-bg);
-            color: var(--text-primary);
-            transition: border-color 0.3s, box-shadow 0.3s;
         }
 
         #message {
             font-family: 'Aref Ruqaa', serif;
-            font-size: 21px;
-            line-height: 1.75;
-            height: 112px;
+            font-size: 20px;
+            line-height: 1.7;
+            height: 105px;
             resize: vertical;
             transform: skewX(-3deg);
         }
 
         input[type="text"]:focus, textarea:focus {
             outline: none;
-            border-color: var(--text-secondary);
-            box-shadow: 0 0 12px rgba(244, 114, 182, 0.25);
+            border-color: var(--text-accent);
         }
 
-        .btn {
-            position: relative;
-            z-index: 12;
+        .main-btn {
             width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-            color: #fff;
+            padding: 11px;
             border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: bold;
+            border-radius: 10px;
+            background-color: var(--btn-bg);
+            color: #ffffff;
             font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
             cursor: pointer;
-            transition: transform 0.2s, opacity 0.3s;
             margin-top: 6px;
-            touch-action: manipulation;
         }
 
-        .btn:hover { opacity: 0.92; }
-        .btn:active { transform: scale(0.98); }
+        .main-btn:hover {
+            background-color: var(--btn-hover);
+        }
 
-        .btn-secondary {
-            background: var(--card-bg);
-            color: var(--text-primary);
-            border: 1px solid var(--border-color);
+        .sub-btn {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-col);
             margin-top: 10px;
         }
 
-        .divider {
-            height: 1px;
-            background: linear-gradient(to left, transparent, var(--border-color), transparent);
-            margin: 20px 0;
+        .sub-btn:hover {
+            background-color: var(--field-bg);
         }
 
-        .alert-box {
+        .sep {
+            height: 1px;
+            background-color: var(--border-col);
+            margin: 20px 0;
+            opacity: 0.6;
+        }
+
+        .notice {
             display: none;
-            padding: 10px 14px;
+            padding: 10px 12px;
             border-radius: 10px;
             margin-bottom: 14px;
             font-size: 13px;
             text-align: center;
         }
-        .alert-error {
-            background-color: rgba(220, 38, 38, 0.28);
-            border: 1px solid rgba(248, 113, 113, 0.55);
+
+        .notice.err {
+            display: block;
+            background-color: rgba(220, 38, 38, 0.2);
+            border: 1px solid #f87171;
             color: #fecaca;
         }
-        .alert-success {
-            background-color: rgba(16, 185, 129, 0.25);
-            border: 1px solid rgba(52, 211, 153, 0.55);
+
+        .notice.ok {
+            display: block;
+            background-color: rgba(16, 185, 129, 0.2);
+            border: 1px solid #34d399;
             color: #a7f3d0;
         }
 
-        /* ================= بطاقات الرسائل ================= */
-        .message-list {
+        .msg-list {
             display: flex;
             flex-direction: column;
-            gap: 15px;
-            margin-top: 15px;
+            gap: 14px;
+            margin-top: 14px;
         }
 
-        .message-card {
+        .msg-card {
             background-color: var(--card-bg);
-            backdrop-filter: blur(6px);
-            padding: 18px;
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.22);
+            border: 1px solid var(--border-col);
+            border-radius: 14px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
 
-        .message-sender {
-            font-size: 14px;
-            color: var(--text-secondary);
-            font-weight: bold;
+        .msg-to {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-accent);
         }
 
-        .message-content {
-            color: var(--text-primary);
+        .msg-text {
             font-family: 'Aref Ruqaa', serif;
-            font-size: 22px;
-            line-height: 1.8;
+            font-size: 21px;
+            line-height: 1.75;
             word-break: break-word;
-            text-align: right;
             transform: skewX(-3deg);
             transform-origin: right center;
         }
 
-        .message-content.clamped {
+        .msg-text.collapsed {
             display: -webkit-box;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
 
-        .toggle-more-btn {
+        .more-link {
             align-self: flex-start;
             background: transparent;
             border: none;
-            color: var(--text-secondary);
+            color: var(--text-accent);
             font-family: inherit;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
-            padding: 2px 4px;
-            margin-top: -4px;
+            padding: 0;
         }
 
-        .message-footer {
+        .msg-bar {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
             gap: 8px;
-            font-size: 11px;
-            color: var(--text-muted);
-            border-top: 1px solid var(--border-color);
             padding-top: 10px;
+            border-top: 1px solid var(--border-col);
+            font-size: 11px;
+            color: var(--text-sub);
         }
 
-        .msg-date {
+        .msg-time {
             direction: ltr;
-            font-size: 11px;
             white-space: nowrap;
         }
 
-        .reply-pill-btn {
-            background: var(--input-bg);
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 5px 14px;
+        .reply-pill {
+            background-color: var(--field-bg);
+            border: 1px solid var(--border-col);
+            color: var(--text-main);
             border-radius: 999px;
+            padding: 4px 12px;
             font-family: inherit;
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: background 0.2s, border-color 0.2s;
             white-space: nowrap;
         }
 
-        .reply-pill-btn:hover {
-            border-color: var(--text-secondary);
-        }
-
-        .footer-icons {
+        .bar-actions {
             display: flex;
-            align-items: center;
             gap: 6px;
         }
 
-        .icon-circle-btn {
-            width: 32px;
-            height: 32px;
+        .round-btn {
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
-            border: 1px solid var(--border-color);
-            background: var(--input-bg);
-            color: var(--text-primary);
+            border: 1px solid var(--border-col);
+            background-color: var(--field-bg);
+            color: var(--text-main);
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            transition: all 0.2s;
+            font-size: 12px;
         }
 
-        .icon-circle-btn:hover {
-            border-color: var(--text-secondary);
-            transform: scale(1.06);
+        .round-btn.active-save {
+            background-color: var(--btn-bg);
+            color: #ffffff;
         }
 
-        .icon-circle-btn.saved {
-            background: var(--accent-secondary);
-            color: #fff;
-            border-color: var(--accent-secondary);
-        }
-
-        .icon-circle-btn.reported {
+        .round-btn.active-report {
             color: #f87171;
             border-color: #f87171;
         }
 
-        .reply-box {
+        .reply-area {
             display: none;
-            margin-top: 8px;
             gap: 8px;
+            margin-top: 6px;
         }
-        .reply-box.open {
+
+        .reply-area.open {
             display: flex;
         }
-        .reply-box input {
-            padding: 8px 12px;
+
+        .reply-area input {
+            padding: 8px 10px;
             font-size: 13px;
         }
-        .reply-box button {
-            padding: 8px 14px;
-            border-radius: 10px;
+
+        .reply-area button {
+            padding: 8px 12px;
             border: none;
-            background: var(--accent-secondary);
-            color: #fff;
+            border-radius: 8px;
+            background-color: var(--btn-bg);
+            color: #ffffff;
             font-family: inherit;
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
         }
 
-        .replies-list {
+        .replies-box {
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin-top: 6px;
-        }
-        .reply-item {
-            background: var(--input-bg);
-            border-right: 2px solid var(--text-secondary);
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 13px;
-            color: var(--text-primary);
         }
 
-        .no-results {
+        .reply-row {
+            background-color: var(--field-bg);
+            border-right: 2px solid var(--text-accent);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .empty-msg {
             text-align: center;
-            color: var(--text-muted);
-            padding: 20px;
+            color: var(--text-sub);
+            padding: 18px 0;
             font-size: 14px;
         }
     </style>
 </head>
 <body data-theme="auto">
 
-    <!-- ================= قائمة اختيار اللون (فوق يسار) ================= -->
-    <div class="theme-wrapper">
-        <button type="button" class="theme-btn" id="themeToggleBtn" title="تغيير اللون" onclick="toggleThemeMenu(event)">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
-                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
-                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
-                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
-                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
-            </svg>
-        </button>
+    <div class="theme-box">
+        <button type="button" class="theme-btn" id="themeBtn" title="تغيير اللون">🎨</button>
         <div class="theme-menu" id="themeMenu">
-            <button type="button" class="theme-option" onclick="setTheme('dark')">
-                <span>داكن</span>
-                <span class="theme-dot" style="background:#09090b;"></span>
-            </button>
-            <button type="button" class="theme-option" onclick="setTheme('light')">
-                <span>فاتح</span>
-                <span class="theme-dot" style="background:#fff1f5;"></span>
-            </button>
-            <button type="button" class="theme-option" onclick="setTheme('auto')">
-                <span>تلقائي</span>
-                <span class="theme-dot" style="background:#831843;"></span>
-            </button>
+            <button type="button" class="theme-item" data-set-theme="dark">داكن</button>
+            <button type="button" class="theme-item" data-set-theme="light">فاتح</button>
+            <button type="button" class="theme-item" data-set-theme="auto">تلقائي</button>
         </div>
     </div>
 
-    <!-- ================= الخلفية المتحركة ================= -->
-    <div class="background-shapes" aria-hidden="true">
-        <div class="glow-orb orb-1"></div>
-        <div class="glow-orb orb-2"></div>
-        <div class="glow-orb orb-3"></div>
+    <div id="homeView" class="page active">
+        <div class="panel">
+            <h2>أرسل رسالة سرية</h2>
+            <div id="noticeBox" class="notice"></div>
 
-        <div class="floating-heart h-1">❤</div>
-        <div class="floating-heart h-2">♥</div>
-        <div class="floating-heart h-3">❤</div>
-        <div class="floating-heart h-4">♥</div>
+            <div class="field-group">
+                <label for="senderInput">الاسم:</label>
+                <input type="text" id="senderInput" placeholder="اكتب الاسم...">
+            </div>
 
-        <div class="sparkle s-1">✦</div>
-        <div class="sparkle s-2">✧</div>
-        <div class="sparkle s-3">✦</div>
-        <div class="sparkle s-4">✧</div>
-        <div class="sparkle s-5">✦</div>
-        <div class="sparkle s-6">✧</div>
+            <div class="field-group">
+                <label for="messageInput">الرسالة:</label>
+                <textarea id="messageInput" placeholder="اكتب رسالتك..."></textarea>
+            </div>
 
-        <div class="petal p-1"></div>
-        <div class="petal p-2"></div>
-        <div class="petal p-3"></div>
-        <div class="petal p-4"></div>
+            <button type="button" class="main-btn" id="sendMsgBtn">إرسال</button>
 
-        <div class="jeje-text jeje-1">JEJE</div>
-        <div class="jeje-text jeje-2">JEJE</div>
-        <div class="jeje-text jeje-3">JEJE</div>
-        <div class="jeje-text jeje-4">JEJE</div>
-        <div class="jeje-text jeje-5">JEJE</div>
-        <div class="jeje-text jeje-6">JEJE</div>
+            <div class="sep"></div>
+
+            <div class="field-group">
+                <label for="searchNameInput">البحث بالاسم:</label>
+                <input type="text" id="searchNameInput" placeholder="ابحث بالاسم...">
+            </div>
+
+            <div class="field-group">
+                <label for="searchTextInput">البحث بالنص:</label>
+                <input type="text" id="searchTextInput" placeholder="ابحث بالنص...">
+            </div>
+
+            <button type="button" class="main-btn sub-btn" id="openResultsBtn">بحث وعرض الرسائل</button>
+        </div>
     </div>
 
-    <!-- ================= الصفحة الرئيسية ================= -->
-    <div id="homePage" class="page active">
-        <div class="container">
-            <h2>أرسل رسالة سرية</h2>
+    <div id="resultsView" class="page">
+        <div class="panel">
+            <h2 id="resultsHeading">الرسائل</h2>
+            <div class="msg-list" id="resultsList"></div>
+            <button type="button" class="main-btn sub-btn" id="backBtn">العودة للصفحة الرئيسية</button>
+        </div>
+    </div>
 
-            <div id="alertBox" class="alert-box"></div>
+    <script>
+        let storedMessages = [];
+        let storedSaved = [];
 
-            <div class="form-group">
-                <label for="sender">الاسم (مطلوب):</label>
-                <input type="text" id="sender" placeholder="اكتب الاسم هنا...">
-            </div>
+        try {
+            storedMessages = JSON.parse(localStorage.getItem('msg_app_items')) || [];
+            storedSaved = JSON.parse(localStorage.getItem('msg_app_saved')) || [];
+        } catch (err) {
+            storedMessages = [];
+            storedSaved = [];
+        }
 
-            <div class="form-group">
-                <label for="message">الرسالة (مطلوبة):</label>
-                <textarea id="message" placeholder="اكتب رسالتك..."></textarea>
-            </div>
+        const currentTheme = localStorage.getItem('msg_app_theme') || 'auto';
+        document.body.setAttribute('data-theme', currentTheme);
 
-            <button type="button" class="btn" id="sendBtn">إرسال</button>
+        function persistData() {
+            try {
+                localStorage.setItem('msg_app_items', JSON.stringify(storedMessages));
+                localStorage.setItem('msg_app_saved', JSON.stringify(storedSaved));
+            } catch (err) {}
+        }
 
-            <div class="divider"></div>
+        function showNotice(text, isError) {
+            const box = document.getElementById('noticeBox');
+            box.textContent = text;
+            box.className = 'notice ' + (isError ? 'err' : 'ok');
+            setTimeout(() => {
+                box.className = 'notice';
+                box.textContent = '';
+            }, 3000);
+        }
 
-            <div class="form-group">
-                <label for="searchBy
+        function cleanStr(val) {
+            return (val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function esc(val) {
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        document.getElementById('themeBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('themeMenu').classList.toggle('open');
+        });
+
+        document.querySelectorAll('[data-set-theme]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const chosen = btn.getAttribute('data-set-theme');
+                document.body.setAttribute('data-theme', chosen);
+                try { localStorage.setItem('msg_app_theme', chosen); } catch (err) {}
+                document.getElementById('themeMenu').classList.remove('open');
+            });
+        });
+
+        document.addEventListener('click', () => {
+            document.getElementById('themeMenu').classList.remove('open');
+        });
+
+        document.getElementById('sendMsgBtn').addEventListener('click', () => {
+            const nameVal = document.getElementById('senderInput').value.trim();
+            const msgVal = document.getElementById('messageInput').value.trim();
+
+            if (!nameVal) {
+                showNotice('يرجى كتابة الاسم أولاً قبل إرسال الرسالة.', true);
+                return;
+            }
+            if (!msgVal) {
+                showNotice('يرجى كتابة نص الرسالة أولاً.', true);
+                return;
+            }
+
+            const arabicDays = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const now = new Date();
+            const dayAr = arabicDays[now.getDay()];
+            const dateEn = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const timeEn = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+
+            storedMessages.unshift({
+                id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                sender: nameVal,
+                content: msgVal,
+                date: `${dayAr}, ${dateEn} - ${timeEn}`,
+                replies: []
+            });
+            persistData();
+
+            document.getElementById('senderInput').value = '';
+            document.getElementById('messageInput').value = '';
+            showNotice('تم إرسال الرسالة بنجاح.', false);
+        });
+
+        document.getElementById('openResultsBtn').addEventListener('click', () => {
+            const qName = document.getElementById('searchNameInput').value.trim();
+            const qText = document.getElementById('searchTextInput').value.trim();
+
+            if (!qName && !qText) {
+                showNotice('اكتب الاسم أو كلمة من الرسالة للبحث.', true);
+                return;
+            }
+
+            const nName = cleanStr(qName);
+            const nText = cleanStr(qText);
+
+            const matches = storedMessages.filter((item) => {
+                const okName = !nName || cleanStr(item.sender) === nName;
+                const okText = !nText || cleanStr(item.content).includes(nText);
+                return okName && okText;
+            });
+
+            const listEl = document.getElementById('resultsList');
+            const headingEl = document.getElementById('resultsHeading');
+            headingEl.textContent = qName ? `لـ ${qName}` : `نتائج البحث: ${qText}`;
+            listEl.innerHTML = '';
+
+            if (matches.length === 0) {
+                listEl.innerHTML = '<div class="empty-msg">لا توجد رسائل مطابقة.</div>';
+            } else {
+                matches.forEach((item) => {
+                    const isLong = item.content.length > 110 || item.content.split('\n').length > 3;
+                    const isSaved = storedSaved.includes(item.id);
+                    const repliesMarkup = (item.replies || [])
+                        .map((r) => `<div class="reply-row">${esc(r)}</div>`)
+                        .join('');
+
+                    const card = document.createElement('div');
+                    card.className = 'msg-card';
+                    card.innerHTML = `
+                        <div class="msg-to">لـ ${esc(item.sender)}</div>
+                        <div class="msg-text ${isLong ? 'collapsed' : ''}" id="txt-${item.id}">${esc(item.content).replace(/\n/g, '<br>')}</div>
+                        ${isLong ? `<button type="button" class="more-link" data-toggle-more="${item.id}">عرض المزيد</button>` : ''}
+                        <div class="msg-bar">
+                            <span class="msg-time">${esc(item.date)}</span>
+                            <button type="button" class="reply-pill" data-open-reply="${item.id}">رد ▾</button>
+                            <div class="bar-actions">
+                                <button type="button" class="round-btn ${isSaved ? 'active-save' : ''}" data-save-msg="${item.id}" title="حفظ">🔖</button>
+                                <button type="button" class="round-btn" data-report-msg="${item.id}" title="إبلاغ">🚩</button>
+                            </div>
+                        </div>
+                        <div class="reply-area" id="rep-box-${item.id}">
+                            <input type="text" id="rep-inp-${item.id}" placeholder="اكتب ردك...">
+                            <button type="button" data-send-rep="${item.id}">إرسال</button>
+                        </div>
+                        <div class="replies-box" id="rep-list-${item.id}">${repliesMarkup}</div>
+                    `;
+                    listEl.appendChild(card);
+                });
+            }
+
+            document.getElementById('homeView').classList.remove('active');
+            document.getElementById('resultsView').classList.add('active');
+        });
+
+        document.getElementById('backBtn').addEventListener('click', () => {
+            document.getElementById('resultsView').classList.remove('active');
+            document.getElementById('homeView').classList.add('active');
+        });
+
+        document.getElementById('resultsList').addEventListener('click', (e) => {
+            const moreBtn = e.target.closest('[data-toggle-more]');
+            if (moreBtn) {
+                const id = moreBtn.getAttribute('data-toggle-more');
+                const txt = document.getElementById('txt-' + id);
+                const collapsed = txt.classList.toggle('collapsed');
+                moreBtn.textContent = collapsed ? 'عرض المزيد' : 'عرض أقل';
+                return;
+            }
+
+            const repToggle = e.target.closest('[data-open-reply]');
+            if (repToggle) {
+                const id = repToggle.getAttribute('data-open-reply');
+                document.getElementById('rep-box-' + id).classList.toggle('open');
+                return;
+            }
+
+            const saveBtn = e.target.closest('[data-save-msg]');
+            if (saveBtn) {
+                const id = saveBtn.getAttribute('data-save-msg');
+                if (storedSaved.includes(id)) {
+                    storedSaved = storedSaved.filter((x) => x !== id);
+                    saveBtn.classList.remove('active-save');
+                } else {
+                    storedSaved.push(id);
+                    saveBtn.classList.add('active-save');
+                }
+                persistData();
+                return;
+            }
+
+            const repBtn = e.target.closest('[data-report-msg]');
+            if (repBtn) {
+                repBtn.classList.add('active-report');
+                alert('تم استلام بلاغك.');
+                return;
+            }
+
+            const sendRep = e.target.closest('[data-send-rep]');
+            if (sendRep) {
+                const id = sendRep.getAttribute('data-send-rep');
+                const inp = document.getElementById('rep-inp-' + id);
+                const val = inp.value.trim();
+                if (!val) return;
+
+                const target = storedMessages.find((m) => m.id === id);
+                if (!target) return;
+                if (!target.replies) target.replies = [];
+                target.replies.push(val);
+                persistData();
+
+                const row = document.createElement('div');
+                row.className = 'reply-row';
+                row.textContent = val;
+                document.getElementById('rep-list-' + id).appendChild(row);
+                inp.value = '';
+            }
+        });
+    </script>
+</body>
+</html>
