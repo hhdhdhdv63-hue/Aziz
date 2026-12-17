@@ -10,9 +10,9 @@
         :root,
         [data-theme="auto"] {
             --bg-primary: #140810;
-            --bg-secondary: rgba(36, 14, 27, 0.22);
-            --card-bg: rgba(36, 14, 27, 0.34);
-            --input-bg: rgba(24, 9, 18, 0.42);
+            --bg-secondary: rgba(36, 14, 27, 0.24);
+            --card-bg: rgba(36, 14, 27, 0.38);
+            --input-bg: rgba(24, 9, 18, 0.48);
             --text-primary: #FDF2F8;
             --text-secondary: #F472B6;
             --text-muted: #e5b8ce;
@@ -28,9 +28,9 @@
 
         [data-theme="dark"] {
             --bg-primary: #09090b;
-            --bg-secondary: rgba(24, 24, 27, 0.32);
-            --card-bg: rgba(24, 24, 27, 0.46);
-            --input-bg: rgba(15, 15, 18, 0.52);
+            --bg-secondary: rgba(24, 24, 27, 0.34);
+            --card-bg: rgba(24, 24, 27, 0.48);
+            --input-bg: rgba(15, 15, 18, 0.55);
             --text-primary: #f4f4f5;
             --text-secondary: #e4e4e7;
             --text-muted: #a1a1aa;
@@ -46,9 +46,9 @@
 
         [data-theme="light"] {
             --bg-primary: #fff1f5;
-            --bg-secondary: rgba(255, 255, 255, 0.42);
-            --card-bg: rgba(255, 255, 255, 0.58);
-            --input-bg: rgba(255, 255, 255, 0.68);
+            --bg-secondary: rgba(255, 255, 255, 0.44);
+            --card-bg: rgba(255, 255, 255, 0.62);
+            --input-bg: rgba(255, 255, 255, 0.72);
             --text-primary: #4a0e29;
             --text-secondary: #be185d;
             --text-muted: #831843;
@@ -60,6 +60,10 @@
             --orb-3: rgba(236, 72, 153, 0.28);
             --jeje-color: rgba(190, 24, 93, 0.16);
             --shape-color: rgba(190, 24, 93, 0.38);
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
@@ -83,7 +87,7 @@
             position: fixed;
             top: 18px;
             left: 18px;
-            z-index: 100;
+            z-index: 999;
         }
 
         .theme-btn {
@@ -118,6 +122,7 @@
             border-radius: 14px;
             padding: 6px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            z-index: 1000;
         }
 
         .theme-menu.open {
@@ -151,17 +156,16 @@
             width: 12px;
             height: 12px;
             border-radius: 50%;
-            border: 1px solid rgba(255,255,255,0.4);
+            border: 1px solid rgba(255, 255, 255, 0.4);
         }
 
-        /* ================= الخلفية المتحركة الواضحة ================= */
+        /* ================= الخلفية المتحركة (لا تعيق النقر نهائياً) ================= */
         .background-shapes {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
-            z-index: 0;
+            z-index: 1;
             overflow: hidden;
             pointer-events: none;
         }
@@ -170,6 +174,7 @@
             position: absolute;
             border-radius: 50%;
             filter: blur(42px);
+            pointer-events: none;
             animation: orbDrift 18s infinite alternate ease-in-out;
         }
         .orb-1 {
@@ -206,8 +211,9 @@
         .floating-heart {
             position: absolute;
             color: var(--shape-color);
-            animation: floatSoft 9s infinite ease-in-out;
+            pointer-events: none;
             user-select: none;
+            animation: floatSoft 9s infinite ease-in-out;
         }
         .h-1 { top: 12%; left: 10%; font-size: 36px; }
         .h-2 { top: 72%; right: 12%; font-size: 42px; animation-duration: 12s; }
@@ -217,8 +223,9 @@
         .sparkle {
             position: absolute;
             color: var(--shape-color);
-            animation: twinkle 4s infinite ease-in-out;
+            pointer-events: none;
             user-select: none;
+            animation: twinkle 4s infinite ease-in-out;
         }
         .s-1 { top: 18%; left: 32%; font-size: 22px; animation-delay: 0s; }
         .s-2 { top: 48%; right: 16%; font-size: 26px; animation-delay: 1.2s; }
@@ -238,6 +245,7 @@
             height: 24px;
             background: linear-gradient(135deg, var(--shape-color), transparent);
             border-radius: 50% 0 50% 50%;
+            pointer-events: none;
             animation: petalDrift 14s infinite ease-in-out;
         }
         .p-1 { top: 14%; right: 10%; transform: rotate(25deg); }
@@ -264,6 +272,7 @@
             font-weight: 600;
             color: var(--jeje-color);
             letter-spacing: 3px;
+            pointer-events: none;
             user-select: none;
             animation: jejeFloat 12s infinite alternate ease-in-out;
         }
@@ -279,12 +288,13 @@
             100% { transform: translate(18px, -18px) rotate(4deg); }
         }
 
-        /* ================= الحاوية والصفحات ================= */
+        /* ================= الحاوية والصفحات (فوق الخلفية وقابلة للنقر) ================= */
         .page {
             display: none;
+            position: relative;
+            z-index: 10;
             width: 100%;
             max-width: 470px;
-            z-index: 2;
         }
         .page.active {
             display: block;
@@ -296,6 +306,8 @@
         }
 
         .container {
+            position: relative;
+            z-index: 10;
             background-color: var(--bg-secondary);
             backdrop-filter: blur(5px);
             -webkit-backdrop-filter: blur(5px);
@@ -304,7 +316,6 @@
             border: 1px solid var(--border-color);
             box-shadow: 0 10px 35px rgba(0, 0, 0, 0.28);
             width: 100%;
-            box-sizing: border-box;
         }
 
         h2 {
@@ -329,11 +340,12 @@
         }
 
         input[type="text"], textarea {
+            position: relative;
+            z-index: 11;
             width: 100%;
             padding: 12px 14px;
             border: 1px solid var(--border-color);
             border-radius: 12px;
-            box-sizing: border-box;
             font-family: inherit;
             font-size: 14px;
             background-color: var(--input-bg);
@@ -341,7 +353,6 @@
             transition: border-color 0.3s, box-shadow 0.3s;
         }
 
-        /* الخط الجديد الأنيق والمائل أثناء الكتابة */
         #message {
             font-family: 'Aref Ruqaa', serif;
             font-size: 21px;
@@ -358,6 +369,8 @@
         }
 
         .btn {
+            position: relative;
+            z-index: 12;
             width: 100%;
             padding: 12px;
             background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
@@ -370,6 +383,7 @@
             cursor: pointer;
             transition: transform 0.2s, opacity 0.3s;
             margin-top: 6px;
+            touch-action: manipulation;
         }
 
         .btn:hover { opacity: 0.92; }
@@ -397,13 +411,13 @@
             text-align: center;
         }
         .alert-error {
-            background-color: rgba(220, 38, 38, 0.25);
-            border: 1px solid rgba(248, 113, 113, 0.5);
+            background-color: rgba(220, 38, 38, 0.28);
+            border: 1px solid rgba(248, 113, 113, 0.55);
             color: #fecaca;
         }
         .alert-success {
-            background-color: rgba(16, 185, 129, 0.22);
-            border: 1px solid rgba(52, 211, 153, 0.5);
+            background-color: rgba(16, 185, 129, 0.25);
+            border: 1px solid rgba(52, 211, 153, 0.55);
             color: #a7f3d0;
         }
 
@@ -460,11 +474,10 @@
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
-            padding: 0;
+            padding: 2px 4px;
             margin-top: -4px;
         }
 
-        /* شريط الخيارات السفلي للبطاقة */
         .message-footer {
             display: flex;
             justify-content: space-between;
@@ -482,7 +495,6 @@
             white-space: nowrap;
         }
 
-        /* زر رد البيضاوي في المنتصف */
         .reply-pill-btn {
             background: var(--input-bg);
             border: 1px solid var(--border-color);
@@ -504,7 +516,6 @@
             border-color: var(--text-secondary);
         }
 
-        /* أزرار الحفظ والإبلاغ داخل دوائر */
         .footer-icons {
             display: flex;
             align-items: center;
@@ -592,7 +603,7 @@
 
     <!-- ================= قائمة اختيار اللون (فوق يسار) ================= -->
     <div class="theme-wrapper">
-        <button type="button" class="theme-btn" id="themeToggleBtn" title="تغيير اللون" onclick="toggleThemeMenu()">
+        <button type="button" class="theme-btn" id="themeToggleBtn" title="تغيير اللون" onclick="toggleThemeMenu(event)">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
                 <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
@@ -618,7 +629,7 @@
     </div>
 
     <!-- ================= الخلفية المتحركة ================= -->
-    <div class="background-shapes">
+    <div class="background-shapes" aria-hidden="true">
         <div class="glow-orb orb-1"></div>
         <div class="glow-orb orb-2"></div>
         <div class="glow-orb orb-3"></div>
@@ -656,79 +667,18 @@
             <div id="alertBox" class="alert-box"></div>
 
             <div class="form-group">
-                <label>الاسم (مطلوب):</label>
+                <label for="sender">الاسم (مطلوب):</label>
                 <input type="text" id="sender" placeholder="اكتب الاسم هنا...">
             </div>
 
             <div class="form-group">
-                <label>الرسالة (مطلوبة):</label>
+                <label for="message">الرسالة (مطلوبة):</label>
                 <textarea id="message" placeholder="اكتب رسالتك..."></textarea>
             </div>
 
-            <button type="button" class="btn" onclick="sendMessage()">إرسال</button>
+            <button type="button" class="btn" id="sendBtn">إرسال</button>
 
             <div class="divider"></div>
 
             <div class="form-group">
-                <label>البحث بالاسم:</label>
-                <input type="text" id="searchByName" placeholder="اكتب الاسم للبحث...">
-            </div>
-
-            <div class="form-group">
-                <label>البحث بالنص:</label>
-                <input type="text" id="searchByText" placeholder="اكتب كلمة من الرسالة...">
-            </div>
-
-            <button type="button" class="btn btn-secondary" onclick="openSecretPage()">بحث وعرض الرسائل</button>
-        </div>
-    </div>
-
-    <!-- ================= الصفحة المخفية لعرض الرسائل ================= -->
-    <div id="secretPage" class="page">
-        <div class="container">
-            <h2 id="secretTitle">الرسائل</h2>
-            <div class="message-list" id="messageList"></div>
-            <button type="button" class="btn btn-secondary" onclick="goBackHome()">العودة للصفحة الرئيسية</button>
-        </div>
-    </div>
-
-    <script>
-        let messages = JSON.parse(localStorage.getItem('jeje_secret_messages')) || [];
-        let savedIds = JSON.parse(localStorage.getItem('jeje_saved_ids')) || [];
-
-        // استرجاع الثيم المحفوظ
-        const savedTheme = localStorage.getItem('jeje_theme') || 'auto';
-        document.body.setAttribute('data-theme', savedTheme);
-
-        function toggleThemeMenu() {
-            document.getElementById('themeMenu').classList.toggle('open');
-        }
-
-        function setTheme(theme) {
-            document.body.setAttribute('data-theme', theme);
-            localStorage.setItem('jeje_theme', theme);
-            document.getElementById('themeMenu').classList.remove('open');
-        }
-
-        document.addEventListener('click', (e) => {
-            const wrapper = document.querySelector('.theme-wrapper');
-            if (wrapper && !wrapper.contains(e.target)) {
-                document.getElementById('themeMenu').classList.remove('open');
-            }
-        });
-
-        function normalizeText(str) {
-            return (str || '').trim().toLowerCase().replace(/\s+/g, ' ');
-        }
-
-        function showAlert(text, type) {
-            const alertBox = document.getElementById('alertBox');
-            alertBox.textContent = text;
-            alertBox.className = 'alert-box ' + (type === 'error' ? 'alert-error' : 'alert-success');
-            alertBox.style.display = 'block';
-            setTimeout(() => { alertBox.style.display = 'none'; }, 3500);
-        }
-
-        function sendMessage() {
-            const sender = document.getElementById('sender').value.trim();
-            const message = document.getElementById('
+                <label for="searchBy
