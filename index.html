@@ -801,7 +801,7 @@
 
             <div class="field-group">
                 <label for="searchTextInput">البحث بالنص:</label>
-                <input type="text" id="searchTextInput" placeholder="ابحث بالنص...">
+                <input type="text" id="searchTextInput" placeholder="اكتب نص الرسالة كاملاً...">
             </div>
 
             <button type="button" class="main-btn sub-btn" id="openResultsBtn">بحث وعرض الرسائل</button>
@@ -1059,7 +1059,7 @@
             const qText = document.getElementById('searchTextInput').value.trim();
 
             if (!qName && !qText) {
-                showNotice('اكتب الاسم أو كلمة من الرسالة للبحث.', true);
+                showNotice('اكتب الاسم أو نص الرسالة كاملاً للبحث.', true);
                 return;
             }
 
@@ -1069,7 +1069,7 @@
 
             const matches = storedMessages.filter((item) => {
                 const okName = !nName || cleanStr(item.sender) === nName;
-                const okText = !nText || cleanStr(item.content).includes(nText);
+                const okText = !nText || cleanStr(item.content) === nText;
                 return okName && okText;
             });
 
