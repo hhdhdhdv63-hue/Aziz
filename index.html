@@ -363,6 +363,7 @@
         .pledge-body {
             max-height: 56vh;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             padding: 14px 16px;
             border-radius: 12px;
             background-color: var(--field-bg);
@@ -395,7 +396,7 @@
             background-color: var(--card-bg);
             border: 1px solid var(--border-col);
             cursor: not-allowed;
-            opacity: 0.48;
+            opacity: 0.45;
             font-size: 14px;
             font-weight: 700;
             user-select: none;
@@ -896,22 +897,6 @@
 
         updateSavedBadge();
 
-        function showPage(pageId) {
-            ['pledgeView', 'homeView', 'resultsView'].forEach((id) => {
-                document.getElementById(id).classList.toggle('active', id === pageId);
-            });
-            if (pageId === 'pledgeView') {
-                checkPledgeScrollState();
-            }
-        }
-
-        let acceptedPledge = false;
-        try {
-            acceptedPledge = localStorage.getItem('msg_app_pledge_ok') === '1';
-        } catch (err) {}
-
-        showPage(acceptedPledge ? 'homeView' : 'pledgeView');
-
         const pledgeBody = document.getElementById('pledgeBody');
         const pledgeCheckbox = document.getElementById('pledgeCheckbox');
         const pledgeCheckBox = document.getElementById('pledgeCheckBox');
@@ -928,17 +913,39 @@
 
         function checkPledgeScrollState() {
             if (!pledgeBody || readPledgeToEnd) return;
-            if (pledgeBody.scrollHeight <= pledgeBody.clientHeight + 4) {
-                unlockPledgeCheckbox();
-                return;
-            }
-            const reachedBottom = pledgeBody.scrollTop + pledgeBody.clientHeight >= pledgeBody.scrollHeight - 8;
-            if (reachedBottom) {
+            const maxScroll = pledgeBody.scrollHeight - pledgeBody.clientHeight;
+            if (maxScroll <= 4 || pledgeBody.scrollTop >= maxScroll - 24) {
                 unlockPledgeCheckbox();
             }
         }
 
-        pledgeBody.addEventListener('scroll', checkPledgeScrollState);
+        function showPage(pageId) {
+            ['pledgeView', 'homeView', 'resultsView'].forEach((id) => {
+                document.getElementById(id).classList.toggle('active', id === pageId);
+            });
+            if (pageId === 'pledgeView') {
+                requestAnimationFrame(() => setTimeout(checkPledgeScrollState, 80));
+            }
+        }
+
+        let acceptedPledge = false;
+        try {
+            acceptedPledge = localStorage.getItem('msg_app_pledge_ok') === '1';
+        } catch (err) {}
+
+        showPage(acceptedPledge ? 'homeView' : 'pledgeView');
+
+        pledgeBody.addEventListener('scroll', checkPledgeScrollState, { passive: true });
+        pledgeBody.addEventListener('touchend', () => setTimeout(checkPledgeScrollState, 120), { passive: true });
+        pledgeBody.addEventListener('pointerup', () => setTimeout(checkPledgeScrollState, 60));
+
+        pledgeCheckBox.addEventListener('click', (e) => {
+            checkPledgeScrollState();
+            if (!readPledgeToEnd) {
+                e.preventDefault();
+                showPledgeNotice('الرجاء قراءة الشروط اولاً والموافقه عليها');
+            }
+        });
 
         function persistData() {
             try {
@@ -965,16 +972,13 @@
             setTimeout(() => {
                 box.className = 'notice';
                 box.textContent = '';
-            }, 3000);
+            }, 3500);
         }
 
         document.getElementById('enterAppBtn').addEventListener('click', () => {
-            if (!readPledgeToEnd) {
-                showPledgeNotice('يرجى النزول وقراءة الميثاق إلى النهاية أولاً.');
-                return;
-            }
-            if (!pledgeCheckbox.checked) {
-                showPledgeNotice('يرجى وضع علامة الصح للإقرار بالموافقة على الميثاق أولاً.');
+            checkPledgeScrollState();
+            if (!readPledgeToEnd || !pledgeCheckbox.checked) {
+                showPledgeNotice('الرجاء قراءة الشروط اولاً والموافقه عليها');
                 return;
             }
             try {
@@ -1127,7 +1131,7 @@
 
         document.getElementById('openSavedBtn').addEventListener('click', () => {
             if (!acceptedPledge && localStorage.getItem('msg_app_pledge_ok') !== '1') {
-                showPledgeNotice('يرجى الموافقة على ميثاق الاستخدام أولاً.');
+                showPledgeNotice('الرجاء قراءة الشروط اولاً والموافقه عليها');
                 showPage('pledgeView');
                 return;
             }
