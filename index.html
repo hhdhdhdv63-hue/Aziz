@@ -545,7 +545,7 @@
             box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
         }
 
-        /* ================= فلاتر التغليف الـ 4 في صفحة النتائج ================= */
+        /* ================= فلاتر التغليف الـ 4 مع العداد فوق كل خيار ================= */
         .wrap-filters {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -554,11 +554,13 @@
         }
 
         .filter-chip {
+            position: relative;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 5px;
-            padding: 9px 6px;
+            gap: 3px;
+            padding: 10px 6px;
             border-radius: 12px;
             border: 1px solid var(--border-col);
             background-color: var(--card-bg);
@@ -570,6 +572,16 @@
             transition: all 0.2s ease;
         }
 
+        .filter-chip .filter-count {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background-color: var(--field-bg);
+            color: var(--text-accent);
+            border: 1px solid var(--border-col);
+        }
+
         .filter-chip:hover {
             border-color: var(--text-accent);
         }
@@ -578,6 +590,12 @@
             background-color: var(--btn-bg);
             border-color: #ffffff;
             color: #ffffff;
+        }
+
+        .filter-chip.active .filter-count {
+            background-color: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.4);
         }
 
         .main-btn {
@@ -621,6 +639,7 @@
             border-radius: 10px;
             margin-bottom: 14px;
             font-size: 13px;
+            font-weight: 700;
             text-align: center;
         }
 
@@ -631,11 +650,23 @@
             color: #fecaca;
         }
 
+        [data-theme="light"] .notice.err {
+            background-color: rgba(254, 202, 202, 0.92);
+            border: 1px solid #dc2626;
+            color: #111827;
+        }
+
         .notice.ok {
             display: block;
             background-color: rgba(16, 185, 129, 0.22);
             border: 1px solid #34d399;
             color: #a7f3d0;
+        }
+
+        [data-theme="light"] .notice.ok {
+            background-color: rgba(167, 243, 208, 0.92);
+            border: 1px solid #059669;
+            color: #064e3b;
         }
 
         /* ================= بطاقة الرسالة المغلّفة + التفاعل ================= */
@@ -1014,7 +1045,7 @@
 
 ﴿مَا يَلْفِظُ مِن قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌ﴾ سورة ق، الآية 18 🤍
 
-من الكفو عزيز😎.</div>
+A .❣️</div>
 
             <div class="pledge-scroll-hint" id="pledgeScrollHint">انزل واقرأ الميثاق إلى النهاية لتفعيل مربع الموافقة.</div>
 
@@ -1035,12 +1066,12 @@
 
             <div class="field-group">
                 <label for="senderInput">الاسم:</label>
-                <input type="text" id="senderInput" placeholder="اكتب الاسم (مثلاً: محمد)...">
+                <input type="text" id="senderInput" placeholder="اكتب الاسم...">
             </div>
 
             <div class="field-group">
                 <label for="messageInput">الرسالة:</label>
-                <textarea id="messageInput" placeholder="اكتب رسالتك (مثلاً: سلام عليكم)..."></textarea>
+                <textarea id="messageInput" placeholder="اكتب رسالتك..."></textarea>
             </div>
 
             <div class="field-group">
@@ -1094,12 +1125,24 @@
         <div class="panel">
             <h2 id="resultsHeading">الرسائل</h2>
 
-            <!-- تظهر الـ 4 خيارات بعد البحث بالاسم -->
+            <!-- تظهر الـ 4 خيارات مع العداد فوق كل خيار بعد البحث بالاسم -->
             <div class="wrap-filters" id="wrapFiltersBar" style="display: none;">
-                <button type="button" class="filter-chip" data-filter-wrap="envelope">✉️ ظرف</button>
-                <button type="button" class="filter-chip" data-filter-wrap="heart">💌 ظرف قلب</button>
-                <button type="button" class="filter-chip" data-filter-wrap="gift">🎁 هدية</button>
-                <button type="button" class="filter-chip" data-filter-wrap="trash">🗑️ قمامة</button>
+                <button type="button" class="filter-chip" data-filter-wrap="envelope">
+                    <span class="filter-count" id="count-envelope">0</span>
+                    <span>✉️ ظرف</span>
+                </button>
+                <button type="button" class="filter-chip" data-filter-wrap="heart">
+                    <span class="filter-count" id="count-heart">0</span>
+                    <span>💌 ظرف قلب</span>
+                </button>
+                <button type="button" class="filter-chip" data-filter-wrap="gift">
+                    <span class="filter-count" id="count-gift">0</span>
+                    <span>🎁 هدية</span>
+                </button>
+                <button type="button" class="filter-chip" data-filter-wrap="trash">
+                    <span class="filter-count" id="count-trash">0</span>
+                    <span>🗑️ قمامة</span>
+                </button>
             </div>
 
             <div class="msg-list" id="resultsList"></div>
@@ -1116,19 +1159,9 @@
         };
 
         const WRAP_COLORS = [
-            '#be185d', // وردي غامق
-            '#e11d48', // أحمر كرزي
-            '#7f1d1d', // برغندي
-            '#9333ea', // بنفسجي ملكي
-            '#4f46e5', // نيلي
-            '#2563eb', // أزرق
-            '#0d9488', // تركوازي
-            '#16a34a', // أخضر زمردي
-            '#d97706', // ذهبي عسلي
-            '#ea580c', // برتقالي دافئ
-            '#f472b6', // وردي ناعم
-            '#374151', // رمادي داكن
-            '#111827'  // أسود أنيق
+            '#be185d', '#e11d48', '#7f1d1d', '#9333ea', '#4f46e5',
+            '#2563eb', '#0d9488', '#16a34a', '#d97706', '#ea580c',
+            '#f472b6', '#374151', '#111827'
         ];
 
         let selectedWrapType = 'envelope';
@@ -1410,6 +1443,18 @@
             return `<span>رد</span><span>${arrow}</span>`;
         }
 
+        function updateFilterCounts() {
+            const counts = { envelope: 0, heart: 0, gift: 0, trash: 0 };
+            lastSearchMatches.forEach((m) => {
+                const t = m.wrapType && counts[m.wrapType] !== undefined ? m.wrapType : 'envelope';
+                counts[t] += 1;
+            });
+            Object.keys(counts).forEach((k) => {
+                const el = document.getElementById('count-' + k);
+                if (el) el.textContent = String(counts[k]);
+            });
+        }
+
         function renderCardsList(matches, headingText, emptyText, singleColumn) {
             const listEl = document.getElementById('resultsList');
             const headingEl = document.getElementById('resultsHeading');
@@ -1498,6 +1543,7 @@
             bar.querySelectorAll('.filter-chip').forEach((c) => {
                 c.classList.toggle('active', show && c.getAttribute('data-filter-wrap') === activeWrapFilter);
             });
+            if (show) updateFilterCounts();
         }
 
         document.getElementById('wrapFiltersBar').addEventListener('click', (e) => {
