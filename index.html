@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>موقع رسائل - JEJE</title>
+    <title>بـحـر الـمـشـاعـر</title>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Marhey:wght@400;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
     <style>
         /* ================= الثيمات الثلاثة ================= */
@@ -1075,7 +1075,7 @@ A .❣️</div>
     <!-- ================= الصفحة الرئيسية ================= -->
     <div id="homeView" class="page">
         <div class="panel">
-            <h2>أرسل رسالة سرية</h2>
+            <h2>بـحـر الـمـشـاعـر</h2>
             <div id="noticeBox" class="notice"></div>
 
             <div class="field-group">
@@ -1183,7 +1183,7 @@ A .❣️</div>
 
         let storedMessages = [];
         let storedSaved = [];
-        let activeViewMode = 'search'; // 'search' | 'saved' | 'mine'
+        let activeViewMode = 'search';
         let lastSearchMatches = [];
         let activeWrapFilter = null;
         let lastSearchHeading = 'الرسائل';
@@ -1213,7 +1213,6 @@ A .❣️</div>
 
                 const now = audioCtx.currentTime;
                 if (wrapType === 'trash') {
-                    // صوت انزعاج / رمي قصير (هبوط ترددي خفيف)
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
                     osc.type = 'sawtooth';
@@ -1226,7 +1225,6 @@ A .❣️</div>
                     osc.start(now);
                     osc.stop(now + 0.31);
                 } else if (wrapType === 'heart') {
-                    // نغمة ناعمة للقلب
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
                     osc.type = 'sine';
