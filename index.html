@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html><html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1223,7 +1222,7 @@ A .❣️</div>
             persistSavedOnly();
             updateSavedBadge();
             
-            // التعديل هنا: نقوم بتحديث العرض فقط إذا كان المستخدم قد بدأ بالبحث أو يعرض النتائج بالفعل
+            // التعديل: نقوم بتحديث العرض فقط إذا بدأ المستخدم في البحث أو يعرض النتائج
             if (activeViewMode !== 'search' || lastSearchMatches.length > 0) {
                 rerenderCurrentView();
             }
@@ -1439,7 +1438,8 @@ A .❣️</div>
             const timeEn = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
 
             try {
-                await addDoc(collection(db, "messages"), {
+                // استخدام الإضافة الصريحة للتوثيق
+                const docRef = await addDoc(collection(db, "messages"), {
                     sender: nameVal,
                     content: msgVal,
                     wrapType: selectedWrapType,
@@ -1451,10 +1451,10 @@ A .❣️</div>
 
                 document.getElementById('senderInput').value = '';
                 document.getElementById('messageInput').value = '';
-                showNotice('تم إرسال الرسالة المغلّفة إلى القاعدة بنجاح.', false);
+                showNotice('تم إرسال الرسالة بنجاح إلى قاعدة البيانات.', false);
             } catch (error) {
-                console.error("Error adding document: ", error);
-                showNotice('حدث خطأ أثناء الإرسال، حاول مرة أخرى.', true);
+                console.error("خطأ أثناء الإرسال: ", error);
+                showNotice('فشل الإرسال، تحقق من اتصالك أو صلاحيات القاعدة.', true);
             }
         });
 
