@@ -907,6 +907,23 @@
             border-color: #f87171;
         }
 
+        .pill-action.delete-btn {
+            color: #fca5a5;
+            border-color: rgba(248, 113, 113, 0.45);
+            background-color: rgba(220, 38, 38, 0.14);
+        }
+
+        .pill-action.delete-btn:hover {
+            background-color: rgba(220, 38, 38, 0.32);
+            border-color: #f87171;
+            color: #ffffff;
+        }
+
+        [data-theme="light"] .pill-action.delete-btn {
+            color: #991b1b;
+            background-color: rgba(254, 202, 202, 0.65);
+        }
+
         .reply-drawer {
             display: none;
             flex-direction: column;
@@ -1127,6 +1144,7 @@ A .❣️</div>
     <div id="resultsView" class="page wide-page">
         <div class="panel">
             <h2 id="resultsHeading">الرسائل</h2>
+            <div id="resultsNotice" class="notice"></div>
 
             <div class="wrap-filters" id="wrapFiltersBar" style="display: none;">
                 <button type="button" class="filter-chip" data-filter-wrap="envelope">
@@ -1154,7 +1172,7 @@ A .❣️</div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, query, updateDoc, arrayUnion, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, updateDoc, arrayUnion, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCoteYPlrvh7xjsehufBaVbLrqgOWMMUI0",
@@ -1228,7 +1246,7 @@ A .❣️</div>
             persistSavedOnly();
             updateSavedBadge();
 
-            // الحل النهائي: لا يعيد رسم النتائج ولا يحول المستخدم إلا إذا كان فعلياً داخل صفحة النتائج
+            // لا يعيد رسم النتائج ولا يوجّه المستخدم إلا إذا كان فعلياً داخل صفحة النتائج
             const resultsViewEl = document.getElementById('resultsView');
             if (resultsViewEl && resultsViewEl.classList.contains('active') && activeViewMode !== 'idle') {
                 rerenderCurrentView();
@@ -1370,6 +1388,17 @@ A .❣️</div>
                 box.className = 'notice';
                 box.textContent = '';
             }, 3000);
+        }
+
+        function showResultsNotice(text, isError) {
+            const box = document.getElementById('resultsNotice');
+            if (!box) return;
+            box.textContent = text;
+            box.className = 'notice ' + (isError ? 'err' : 'ok');
+            setTimeout(() => {
+                box.className = 'notice';
+                box.textContent = '';
+            }, 3500);
         }
 
         function showPledgeNotice(text) {
@@ -1562,6 +1591,7 @@ A .❣️</div>
                     const isSaved = storedSaved.includes(item.id);
                     const isDrawerOpen = openReplyDrawers.has(item.id);
                     const repliesMarkup = renderRepliesBlock(item.replies);
+                    const showDeleteBtn = activeViewMode === 'mine';
 
                     const card = document.createElement('div');
                     card.className = 'msg-card';
@@ -1579,6 +1609,13 @@ A .❣️</div>
                                 <span class="cover-title">${meta.label}</span>
                                 <span class="cover-hint">اضغط لفتح الرسالة</span>
                             </button>
+                            ${showDeleteBtn ? `
+                                <div class="msg-actions-row">
+                                    <button type="button" class="pill-action delete-btn" data-delete-msg="${item.id}">
+                                        <span>حذف</span>
+                                    </button>
+                                </div>
+                            ` : ''}
                         `;
                     } else {
                         card.innerHTML = `
@@ -1607,6 +1644,11 @@ A .❣️</div>
                                         </svg>
                                         <span>إبلاغ</span>
                                     </button>
+                                    ${showDeleteBtn ? `
+                                        <button type="button" class="pill-action delete-btn" data-delete-msg="${item.id}">
+                                            <span>حذف</span>
+                                        </button>
+                                    ` : ''}
                                 </div>
                                 <div class="reply-drawer ${isDrawerOpen ? 'open' : ''}" id="rep-drawer-${item.id}">
                                     <div class="reply-area">
@@ -1733,6 +1775,36 @@ A .❣️</div>
         }
 
         document.getElementById('resultsList').addEventListener('click', async (e) => {
+            const deleteBtn = e.target.closest('[data-delete-msg]');
+            if (deleteBtn && activeViewMode === 'mine') {
+                const id = deleteBtn.getAttribute('data-delete-msg');
+                if (!id) return;
+
+                const confirmed = confirm('هل أنت متأكد من حذف هذه الرسالة نهائياً من عند الجميع؟');
+                if (!confirmed) return;
+
+                try {
+                    deleteBtn.disabled = true;
+                    deleteBtn.textContent = 'جاري الحذف...';
+                    await deleteDoc(doc(db, "messages", id));
+
+                    openedMessages.delete(id);
+                    openReplyDrawers.delete(id);
+                    if (storedSaved.includes(id)) {
+                        storedSaved = storedSaved.filter((x) => x !== id);
+                        persistSavedOnly();
+                        updateSavedBadge();
+                    }
+                    showResultsNotice('تم حذف الرسالة نهائياً.', false);
+                } catch (error) {
+                    console.error("خطأ أثناء الحذف: ", error);
+                    showResultsNotice('تعذر الحذف من قاعدة البيانات، تأكد من قواعد Firestore (allow delete).', true);
+                    deleteBtn.disabled = false;
+                    deleteBtn.textContent = 'حذف';
+                }
+                return;
+            }
+
             const openWrapBtn = e.target.closest('[data-open-wrap]');
             if (openWrapBtn) {
                 const id = openWrapBtn.getAttribute('data-open-wrap');
@@ -1798,6 +1870,7 @@ A .❣️</div>
                     if (svg) svg.setAttribute('fill', 'currentColor');
                 }
                 persistSavedOnly();
+                updateSavedBadge();
                 return;
             }
 
@@ -1831,7 +1904,7 @@ A .❣️</div>
                     inp.value = '';
                 } catch (error) {
                     console.error("Error updating document: ", error);
-                    showNotice('فشل إرسال الرد، حاول مرة أخرى.', true);
+                    showResultsNotice('فشل إرسال الرد، حاول مرة أخرى.', true);
                 }
             }
         });
