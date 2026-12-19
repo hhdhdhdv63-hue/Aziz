@@ -1040,9 +1040,9 @@
 
 المجهولية خصوصية، وليست حصانة من المسؤولية.
 
-﴿وَقُولُوا لِلنَّاسِ حُسْنًا﴾ سورة البقرة، الآية 83
+﴿وَقُولُوا لِلنَّاسِ حُسْنًا﴾ سورة البقرة, الآية 83
 
-﴿مَا يَلْفِظُ مِن قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌ﴾ سورة ق، الآية 18 🤍
+﴿مَا يَلْفِظُ مِن قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌ﴾ سورة ق, الآية 18 🤍
 
 A .❣️</div>
 
@@ -1148,7 +1148,7 @@ A .❣️</div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, updateDoc, arrayUnion, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, updateDoc, arrayUnion, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCoteYPlrvh7xjsehufBaVbLrqgOWMMUI0",
@@ -1222,7 +1222,11 @@ A .❣️</div>
             
             persistSavedOnly();
             updateSavedBadge();
-            rerenderCurrentView();
+            
+            // التعديل هنا: نقوم بتحديث العرض فقط إذا كان المستخدم قد بدأ بالبحث أو يعرض النتائج بالفعل
+            if (activeViewMode !== 'search' || lastSearchMatches.length > 0) {
+                rerenderCurrentView();
+            }
         });
 
         function persistSavedOnly() {
