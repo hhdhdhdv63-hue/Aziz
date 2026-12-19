@@ -1222,14 +1222,12 @@ A .❣️</div>
                     timestamp: data.timestamp || 0
                 });
             });
-            
-            // ترتيب الرسائل من الأحدث للأقدم
+
             storedMessages.sort((a, b) => b.timestamp - a.timestamp);
-            
+
             persistSavedOnly();
             updateSavedBadge();
-            
-            // التعديل: نقوم بتحديث العرض فقط إذا بدأ المستخدم في البحث أو يعرض النتائج
+
             if (activeViewMode !== 'search' || lastSearchMatches.length > 0) {
                 rerenderCurrentView();
             }
@@ -1400,10 +1398,10 @@ A .❣️</div>
 
         function esc(val) {
             return String(val)
-                .replace(/&/g, '&')
+                .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '"');
+                .replace(/"/g, '&quot;');
         }
 
         document.getElementById('themeBtn').addEventListener('click', (e) => {
@@ -1424,7 +1422,7 @@ A .❣️</div>
             document.getElementById('themeMenu').classList.remove('open');
         });
 
-        // إرسال الرسالة إلى فايرستور
+        // إرسال الرسالة إلى فايرستور بدون توجيه تلقائي
         document.getElementById('sendMsgBtn').addEventListener('click', async () => {
             const sendBtn = document.getElementById('sendMsgBtn');
             const nameVal = document.getElementById('senderInput').value.trim();
@@ -1446,7 +1444,6 @@ A .❣️</div>
             const timeEn = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
 
             try {
-                // تعطيل الزر ومنع الضغط المتكرر
                 sendBtn.disabled = true;
                 sendBtn.textContent = 'جاري الإرسال...';
 
@@ -1462,7 +1459,7 @@ A .❣️</div>
 
                 document.getElementById('senderInput').value = '';
                 document.getElementById('messageInput').value = '';
-                showNotice('تم إرسال الرسالة بنجاح إلى قاعدة البيانات.', false);
+                showNotice('تم الإرسال.', false);
             } catch (error) {
                 console.error("خطأ أثناء الإرسال: ", error);
                 showNotice('فشل الإرسال، تحقق من اتصالك أو صلاحيات القاعدة.', true);
