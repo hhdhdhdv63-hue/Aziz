@@ -1146,7 +1146,23 @@ A .❣️</div>
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, updateDoc, arrayUnion, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCoteYPlrvh7xjsehufBaVbLrqgOWMMUI0",
+            authDomain: "b7r-al-masha3r.firebaseapp.com",
+            projectId: "b7r-al-masha3r",
+            storageBucket: "b7r-al-masha3r.firebasestorage.app",
+            messagingSenderId: "935212604293",
+            appId: "1:935212604293:web:98174941575cfa360b42ec",
+            measurementId: "G-MQD19W79EP"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
         const WRAP_META = {
             envelope: { label: 'ظرف', icon: '✉️', particles: ['✉️', '✦', '✨'] },
             heart:    { label: 'ظرف قلب', icon: '💌', particles: ['❤', '♥', '💖', '💕'] },
@@ -1175,15 +1191,45 @@ A .❣️</div>
         let audioCtx = null;
 
         try {
-            storedMessages = JSON.parse(localStorage.getItem('msg_app_items')) || [];
             storedSaved = JSON.parse(localStorage.getItem('msg_app_saved')) || [];
         } catch (err) {
-            storedMessages = [];
             storedSaved = [];
         }
 
         const currentTheme = localStorage.getItem('msg_app_theme') || 'auto';
         document.body.setAttribute('data-theme', currentTheme);
+
+        // الاستماع الفوري للرسائل من فايرستور
+        const messagesQuery = query(collection(db, "messages"));
+        onSnapshot(messagesQuery, (snapshot) => {
+            storedMessages = [];
+            snapshot.forEach((snapDoc) => {
+                const data = snapDoc.data();
+                storedMessages.push({
+                    id: snapDoc.id,
+                    sender: data.sender || '',
+                    content: data.content || '',
+                    wrapType: data.wrapType || 'envelope',
+                    wrapColor: data.wrapColor || '#9d174d',
+                    date: data.date || '',
+                    replies: data.replies || [],
+                    timestamp: data.timestamp || 0
+                });
+            });
+            
+            // ترتيب الرسائل من الأحدث للأقدم
+            storedMessages.sort((a, b) => b.timestamp - a.timestamp);
+            
+            persistSavedOnly();
+            updateSavedBadge();
+            rerenderCurrentView();
+        });
+
+        function persistSavedOnly() {
+            try {
+                localStorage.setItem('msg_app_saved', JSON.stringify(storedSaved));
+            } catch (err) {}
+        }
 
         function playWrapSound(wrapType) {
             try {
@@ -1306,14 +1352,6 @@ A .❣️</div>
             }
         });
 
-        function persistData() {
-            try {
-                localStorage.setItem('msg_app_items', JSON.stringify(storedMessages));
-                localStorage.setItem('msg_app_saved', JSON.stringify(storedSaved));
-            } catch (err) {}
-            updateSavedBadge();
-        }
-
         function showNotice(text, isError) {
             const box = document.getElementById('noticeBox');
             box.textContent = text;
@@ -1376,7 +1414,8 @@ A .❣️</div>
             document.getElementById('themeMenu').classList.remove('open');
         });
 
-        document.getElementById('sendMsgBtn').addEventListener('click', () => {
+        // إرسال الرسالة إلى فايرستور
+        document.getElementById('sendMsgBtn').addEventListener('click', async () => {
             const nameVal = document.getElementById('senderInput').value.trim();
             const msgVal = document.getElementById('messageInput').value.trim();
 
@@ -1395,20 +1434,24 @@ A .❣️</div>
             const dateEn = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
             const timeEn = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
 
-            storedMessages.unshift({
-                id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                sender: nameVal,
-                content: msgVal,
-                wrapType: selectedWrapType,
-                wrapColor: selectedWrapColor,
-                date: `${dayAr}, ${dateEn} - ${timeEn}`,
-                replies: []
-            });
-            persistData();
+            try {
+                await addDoc(collection(db, "messages"), {
+                    sender: nameVal,
+                    content: msgVal,
+                    wrapType: selectedWrapType,
+                    wrapColor: selectedWrapColor,
+                    date: `${dayAr}, ${dateEn} - ${timeEn}`,
+                    replies: [],
+                    timestamp: Date.now()
+                });
 
-            document.getElementById('senderInput').value = '';
-            document.getElementById('messageInput').value = '';
-            showNotice('تم إرسال الرسالة المغلّفة بنجاح.', false);
+                document.getElementById('senderInput').value = '';
+                document.getElementById('messageInput').value = '';
+                showNotice('تم إرسال الرسالة المغلّفة إلى القاعدة بنجاح.', false);
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                showNotice('حدث خطأ أثناء الإرسال، حاول مرة أخرى.', true);
+            }
         });
 
         function playBurstEffect(originEl, wrapType, colorHex) {
@@ -1562,6 +1605,12 @@ A .❣️</div>
                 });
             }
 
+            if (activeViewMode === 'search' && activeWrapFilter) {
+                setFilterBarVisible(true);
+            } else {
+                setFilterBarVisible(false);
+            }
+
             showPage('resultsView');
         }
 
@@ -1597,7 +1646,6 @@ A .❣️</div>
             }
             activeViewMode = 'saved';
             activeWrapFilter = null;
-            setFilterBarVisible(false);
             const savedMatches = storedMessages.filter((item) => storedSaved.includes(item.id));
             renderCardsList(savedMatches, 'الرسائل المحفوظة', 'لا توجد رسائل محفوظة حالياً.', false);
         });
@@ -1605,7 +1653,6 @@ A .❣️</div>
         document.getElementById('openMyMsgsBtn').addEventListener('click', () => {
             activeViewMode = 'mine';
             activeWrapFilter = null;
-            setFilterBarVisible(false);
             renderCardsList(storedMessages, 'رسائلي', 'لا توجد رسائل مرسلة حالياً.', true);
         });
 
@@ -1632,15 +1679,14 @@ A .❣️</div>
 
             if (qName) {
                 activeWrapFilter = null;
-                setFilterBarVisible(true);
                 const listEl = document.getElementById('resultsList');
                 document.getElementById('resultsHeading').textContent = lastSearchHeading;
                 listEl.classList.remove('single-col');
                 listEl.innerHTML = '<div class="empty-msg">اختر أحد التغليفات الأربعة بالأعلى لعرض الرسائل.</div>';
                 showPage('resultsView');
+                setFilterBarVisible(true);
             } else {
                 activeWrapFilter = null;
-                setFilterBarVisible(false);
                 renderCardsList(lastSearchMatches, lastSearchHeading, 'لا توجد رسائل مطابقة.', false);
             }
         });
@@ -1666,7 +1712,7 @@ A .❣️</div>
             }
         }
 
-        document.getElementById('resultsList').addEventListener('click', (e) => {
+        document.getElementById('resultsList').addEventListener('click', async (e) => {
             const openWrapBtn = e.target.closest('[data-open-wrap]');
             if (openWrapBtn) {
                 const id = openWrapBtn.getAttribute('data-open-wrap');
@@ -1722,7 +1768,6 @@ A .❣️</div>
                     storedSaved = storedSaved.filter((x) => x !== id);
                     saveBtn.classList.remove('saved-on');
                     if (svg) svg.setAttribute('fill', 'none');
-                    persistData();
                     if (activeViewMode === 'saved') {
                         const savedMatches = storedMessages.filter((item) => storedSaved.includes(item.id));
                         renderCardsList(savedMatches, 'الرسائل المحفوظة', 'لا توجد رسائل محفوظة حالياً.', false);
@@ -1731,8 +1776,8 @@ A .❣️</div>
                     storedSaved.push(id);
                     saveBtn.classList.add('saved-on');
                     if (svg) svg.setAttribute('fill', 'currentColor');
-                    persistData();
                 }
+                persistSavedOnly();
                 return;
             }
 
@@ -1752,35 +1797,24 @@ A .❣️</div>
 
                 const target = storedMessages.find((m) => m.id === id);
                 if (!target) return;
-                if (!target.replies) target.replies = [];
-                target.replies.push(val);
-                persistData();
 
-                openReplyDrawers.add(id);
-                document.getElementById('rep-drawer-' + id).classList.add('open');
-                document.getElementById('rep-container-' + id).innerHTML = renderRepliesBlock(target.replies);
-                const repBtnEl = document.getElementById('rep-btn-' + id);
-                if (repBtnEl) repBtnEl.innerHTML = getReplyBtnLabel(target.replies, true);
-                inp.value = '';
+                try {
+                    const docRef = doc(db, "messages", id);
+                    await updateDoc(docRef, {
+                        replies: arrayUnion(val)
+                    });
+
+                    openReplyDrawers.add(id);
+                    document.getElementById('rep-drawer-' + id).classList.add('open');
+                    const repBtnEl = document.getElementById('rep-btn-' + id);
+                    if (repBtnEl) repBtnEl.innerHTML = getReplyBtnLabel(target.replies, true);
+                    inp.value = '';
+                } catch (error) {
+                    console.error("Error updating document: ", error);
+                    showNotice('فشل إرسال الرد، حاول مرة أخرى.', true);
+                }
             }
         });
-    </script>
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, query, orderBy, onSnapshot, updateDoc, arrayUnion, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyCoteYPlrvh7xjsehufBaVbLrqgOWMMUI0",
-            authDomain: "b7r-al-masha3r.firebaseapp.com",
-            projectId: "b7r-al-masha3r",
-            storageBucket: "b7r-al-masha3r.firebasestorage.app",
-            messagingSenderId: "935212604293",
-            appId: "1:935212604293:web:98174941575cfa360b42ec",
-            measurementId: "G-MQD19W79EP"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
     </script>
 </body>
 </html>
